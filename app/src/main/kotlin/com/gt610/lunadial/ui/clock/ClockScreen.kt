@@ -58,6 +58,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -69,6 +70,7 @@ import com.gt610.lunadial.R
 import com.gt610.lunadial.data.isWithinNightWindow
 import com.gt610.lunadial.model.AppSettings
 import com.gt610.lunadial.model.BrightnessMode
+import com.gt610.lunadial.model.CalendarPosition
 import com.gt610.lunadial.model.ClockDisplayMode
 import com.gt610.lunadial.model.NightModeBehavior
 import com.gt610.lunadial.model.brightnessAfterDrag
@@ -257,65 +259,74 @@ private fun ClockContent(
         nightMode = nightActive,
         modifier = Modifier.fillMaxSize(),
       )
-      ClockDisplayMode.ANALOG -> AnalogClockWithCalendar(
+      ClockDisplayMode.DIGITAL_WITH_CALENDAR, ClockDisplayMode.ANALOG -> ClockWithCalendar(
         now = now,
         settings = settings,
         nightActive = nightActive,
+        analog = mode == ClockDisplayMode.ANALOG,
       )
     }
   }
 }
 
 @Composable
-private fun AnalogClockWithCalendar(
+private fun ClockWithCalendar(
   now: Calendar,
   settings: AppSettings,
   nightActive: Boolean,
+  analog: Boolean,
 ) {
-  val semanticsLabel = stringResource(R.string.analog_clock_semantics)
-
-  BoxWithConstraints(
-    Modifier
-      .fillMaxSize()
-      .semantics { contentDescription = semanticsLabel },
-  ) {
-    val availableWidth = maxWidth
-    val availableHeight = maxHeight
-    val isLandscape = availableWidth >= availableHeight
-
-    // The dial fills the shorter side, the calendar takes whatever is left.
-    val gap = if (isLandscape) 32.dp else 24.dp
-    val clockSize = if (isLandscape) {
-      minOf(availableHeight * 0.90f, availableWidth * 0.50f)
+  BoxWithConstraints(Modifier.fillMaxSize()) {
+    val sideBySide = maxWidth >= maxHeight
+    val gap = if (sideBySide) minOf(32.dp, maxWidth * 0.1f) else minOf(24.dp, maxHeight * 0.1f)
+    val calendarBeforeClock = settings.calendarPosition == CalendarPosition.LEFT_OR_ABOVE
+    // The position names refer to physical sides. Row reverses its placement in RTL.
+    val calendarFirst = if (sideBySide && LocalLayoutDirection.current == LayoutDirection.Rtl) {
+      !calendarBeforeClock
     } else {
-      minOf(availableWidth, availableHeight * 0.52f)
+      calendarBeforeClock
     }
-    val calendarWidth = if (isLandscape) {
-      minOf(availableWidth - clockSize - gap, availableHeight * 0.95f / CALENDAR_ASPECT)
-    } else {
-      minOf(availableWidth, (availableHeight - clockSize - gap) / CALENDAR_ASPECT)
+    val clockWidth = when {
+      analog && sideBySide -> minOf(maxHeight * 0.90f, maxWidth * 0.50f)
+      analog -> minOf(maxWidth, maxHeight * 0.52f)
+      sideBySide -> (maxWidth - gap) * 0.52f
+      else -> maxWidth
     }
-
-    val clock: @Composable () -> Unit = {
-      AnalogClock(
-        now = now,
-        showSecondHand = settings.showSeconds,
-        nightMode = nightActive,
-        modifier = Modifier.size(clockSize),
-      )
+    val calendarWidth = when {
+      analog && sideBySide -> minOf(maxWidth - clockWidth - gap, maxHeight * 0.95f / CALENDAR_ASPECT)
+      analog -> minOf(maxWidth, (maxHeight - clockWidth - gap) / CALENDAR_ASPECT)
+      sideBySide -> minOf(maxWidth - clockWidth - gap, maxHeight * 0.9f)
+      else -> minOf(maxWidth, (maxHeight - gap) * 0.6f)
+    }
+    val clock: @Composable (Modifier) -> Unit = { modifier ->
+      if (analog) {
+        val semanticsLabel = stringResource(R.string.analog_clock_semantics)
+        AnalogClock(
+          now = now,
+          showSecondHand = settings.showSeconds,
+          nightMode = nightActive,
+          modifier = modifier.size(clockWidth).semantics { contentDescription = semanticsLabel },
+        )
+      } else {
+        DigitalClock(
+          now = now,
+          settings = settings,
+          nightMode = nightActive,
+          modifier = modifier.width(clockWidth),
+        )
+      }
     }
     val calendar: @Composable () -> Unit = {
       CalendarPanel(today = now, nightMode = nightActive, modifier = Modifier.width(calendarWidth))
     }
 
-    if (isLandscape) {
+    if (sideBySide) {
       Row(
         modifier = Modifier.fillMaxSize(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
       ) {
-        clock()
-        calendar()
+        ClockCalendarPair(calendarFirst, clock = { clock(Modifier) }, calendar = calendar)
       }
     } else {
       Column(
@@ -323,10 +334,26 @@ private fun AnalogClockWithCalendar(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(gap, Alignment.CenterVertically),
       ) {
-        clock()
-        calendar()
+        // Measure the calendar first, then let the digital face wrap within the remaining space.
+        val clockModifier = if (analog) Modifier else Modifier.weight(1f, fill = false)
+        ClockCalendarPair(calendarFirst, clock = { clock(clockModifier) }, calendar = calendar)
       }
     }
+  }
+}
+
+@Composable
+private fun ClockCalendarPair(
+  calendarFirst: Boolean,
+  clock: @Composable () -> Unit,
+  calendar: @Composable () -> Unit,
+) {
+  if (calendarFirst) {
+    calendar()
+    clock()
+  } else {
+    clock()
+    calendar()
   }
 }
 

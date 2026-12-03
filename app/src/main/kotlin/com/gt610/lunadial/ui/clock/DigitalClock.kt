@@ -3,7 +3,7 @@ package com.gt610.lunadial.ui.clock
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -66,7 +66,7 @@ fun DigitalClock(
 
   BoxWithConstraints(
     modifier = modifier
-      .fillMaxSize()
+      .fillMaxWidth()
       .semantics { contentDescription = semanticsLabel },
     contentAlignment = Alignment.Center,
   ) {

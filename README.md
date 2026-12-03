@@ -4,7 +4,7 @@ LunaDial is a free, open-source clock app for Android phones and tablets. It is 
 
 <table>
   <tr>
-    <td><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Digital clock with calendar" /></td>
+    <td><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Digital clock" /></td>
     <td><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="Analog clock" /></td>
   </tr>
   <tr>
@@ -22,7 +22,7 @@ LunaDial is a free, open-source clock app for Android phones and tablets. It is 
 
 ## Features
 
-- Digital and analog clocks, with an optional calendar
+- Digital and analog clocks with a month calendar that can sit on either side in landscape or above or below in portrait
 - 12- or 24-hour time, seconds, a second hand, and leading zeros
 - Light, dark, or system appearance, with system, Material You, or custom accent colors
 - A dimmer night display that you can enable manually, schedule, or follow the system theme
