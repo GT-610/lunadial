@@ -1,0 +1,5 @@
+The calendar is now a choice rather than part of the clock face.
+
+- Choose a digital clock on its own, a digital clock with the month calendar, or an analog clock with it
+- Put the calendar on the left or above, or on the right or below
+- With the calendar shown, the day period moves under the digital time
