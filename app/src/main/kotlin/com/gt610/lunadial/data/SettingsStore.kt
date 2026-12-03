@@ -5,14 +5,20 @@ import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.gt610.lunadial.model.AppSettings
 import com.gt610.lunadial.model.LocaleOption
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 /**
- * Single source of truth for [AppSettings]. Preferences are written eagerly and
- * read once at construction, which keeps the clock screen free of async loading
- * states.
+ * Single source of truth for [AppSettings]. Preferences are read once at
+ * construction, which keeps the clock screen free of async loading states, and
+ * written shortly after the user stops changing them.
  */
 class SettingsStore(context: Context) {
 
@@ -22,13 +28,32 @@ class SettingsStore(context: Context) {
   private val _settings = MutableStateFlow(read())
   val settings: StateFlow<AppSettings> = _settings.asStateFlow()
 
+  // One writer thread, so the last settings snapshot is the last one on disk.
+  private val writer = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
+  private var pendingWrite: Job? = null
+
   /** Applies [transform] and persists the result if anything changed. */
   fun update(transform: (AppSettings) -> AppSettings) {
     val previous = _settings.value
     val next = transform(previous)
     if (next == previous) return
     _settings.value = next
-    write(next)
+    persist(next)
+  }
+
+  /**
+   * Writes [settings] once updates stop for a moment. Sliders and the brightness
+   * gesture call [update] on every pointer event; persisting each of those
+   * rewrites the whole preferences file dozens of times per second, while only
+   * the last value of the gesture matters. In-memory state is already current,
+   * so the UI never waits for the disk.
+   */
+  private fun persist(settings: AppSettings) {
+    pendingWrite?.cancel()
+    pendingWrite = writer.launch {
+      delay(WRITE_DELAY_MILLIS)
+      write(settings)
+    }
   }
 
   private fun read(): AppSettings {
@@ -101,6 +126,7 @@ class SettingsStore(context: Context) {
     }
 
     private const val FILE_NAME = "lunadial_settings"
+    private const val WRITE_DELAY_MILLIS = 250L
     private const val KEY_THEME_COLOR = "themeColor"
     private const val KEY_USE_DYNAMIC_COLOR = "useDynamicColor"
     private const val KEY_THEME_MODE = "themeMode"
