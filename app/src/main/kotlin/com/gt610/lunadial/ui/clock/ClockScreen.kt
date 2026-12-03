@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
@@ -79,8 +80,10 @@ import com.gt610.lunadial.model.effectiveBrightness
 import com.gt610.lunadial.model.gestureStartBrightness
 import com.gt610.lunadial.model.nightBrightnessActive
 import com.gt610.lunadial.ui.theme.clockColorScheme
+import com.gt610.lunadial.util.SPONSOR_URL
 import com.gt610.lunadial.util.ScreenBrightnessOverride
 import com.gt610.lunadial.util.minutesOfDay
+import com.gt610.lunadial.util.openUrl
 import kotlinx.coroutines.delay
 import java.util.Calendar
 import kotlin.math.abs
@@ -142,6 +145,8 @@ fun ClockScreen(
       indicatorBrightness = null
     }
   }
+
+  val context = LocalContext.current
 
   HideSystemBars()
   KeepScreenOn(enabled = settings.keepScreenOn)
@@ -224,12 +229,22 @@ fun ClockScreen(
           fontWeight = FontWeight.Medium,
           color = if (nightActive) Color.White.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurface,
         )
-        IconButton(onClick = onOpenSettings) {
-          Icon(
-            imageVector = Icons.Filled.Settings,
-            contentDescription = stringResource(R.string.open_settings),
-            tint = if (nightActive) Color.White.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurface,
-          )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          IconButton(onClick = { openUrl(context, SPONSOR_URL) }) {
+            Icon(
+              painter = painterResource(R.drawable.ic_sponsor),
+              contentDescription = stringResource(R.string.sponsor),
+              modifier = Modifier.size(28.dp),
+              tint = if (nightActive) Color.White.copy(alpha = 0.7f) else MaterialTheme.colorScheme.primary,
+            )
+          }
+          IconButton(onClick = onOpenSettings) {
+            Icon(
+              imageVector = Icons.Filled.Settings,
+              contentDescription = stringResource(R.string.open_settings),
+              tint = if (nightActive) Color.White.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurface,
+            )
+          }
         }
       }
     }
