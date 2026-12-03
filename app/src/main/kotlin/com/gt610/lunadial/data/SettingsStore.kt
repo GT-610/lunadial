@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.gt610.lunadial.model.AppSettings
+import com.gt610.lunadial.model.LocaleOption
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -91,27 +92,34 @@ class SettingsStore(context: Context) {
   private inline fun <reified T : Enum<T>> entryOrNull(value: String?): T? =
     value?.let { name -> enumValues<T>().firstOrNull { it.name == name } }
 
-  private companion object {
-    const val FILE_NAME = "lunadial_settings"
-    const val KEY_THEME_COLOR = "themeColor"
-    const val KEY_USE_DYNAMIC_COLOR = "useDynamicColor"
-    const val KEY_THEME_MODE = "themeMode"
-    const val KEY_KEEP_SCREEN_ON = "keepScreenOn"
-    const val KEY_CLOCK_DISPLAY_MODE = "clockDisplayMode"
-    const val KEY_CALENDAR_POSITION = "calendarPosition"
-    const val KEY_LOCALE = "locale"
-    const val KEY_TIME_FORMAT = "timeFormat"
-    const val KEY_SHOW_SECONDS = "showSeconds"
-    const val KEY_LEADING_ZERO = "leadingZero"
-    const val KEY_NIGHT_MODE = "nightMode"
-    const val KEY_NIGHT_START = "nightStartMinutes"
-    const val KEY_NIGHT_END = "nightEndMinutes"
-    const val KEY_BURN_IN = "burnInProtection"
-    const val KEY_BRIGHTNESS_MODE = "brightnessMode"
-    const val KEY_SCREEN_BRIGHTNESS = "screenBrightness"
-    const val KEY_NIGHT_AUTO_DIM = "nightAutoDim"
-    const val KEY_NIGHT_BRIGHTNESS = "nightBrightness"
-    const val KEY_BRIGHTNESS_GESTURE = "brightnessGesture"
+  companion object {
+    /** The language preference, readable before an Activity has a store. */
+    fun storedLocale(context: Context): LocaleOption {
+      val name = context.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE)
+        .getString(KEY_LOCALE, null)
+      return LocaleOption.entries.firstOrNull { it.name == name } ?: LocaleOption.SYSTEM
+    }
+
+    private const val FILE_NAME = "lunadial_settings"
+    private const val KEY_THEME_COLOR = "themeColor"
+    private const val KEY_USE_DYNAMIC_COLOR = "useDynamicColor"
+    private const val KEY_THEME_MODE = "themeMode"
+    private const val KEY_KEEP_SCREEN_ON = "keepScreenOn"
+    private const val KEY_CLOCK_DISPLAY_MODE = "clockDisplayMode"
+    private const val KEY_CALENDAR_POSITION = "calendarPosition"
+    private const val KEY_LOCALE = "locale"
+    private const val KEY_TIME_FORMAT = "timeFormat"
+    private const val KEY_SHOW_SECONDS = "showSeconds"
+    private const val KEY_LEADING_ZERO = "leadingZero"
+    private const val KEY_NIGHT_MODE = "nightMode"
+    private const val KEY_NIGHT_START = "nightStartMinutes"
+    private const val KEY_NIGHT_END = "nightEndMinutes"
+    private const val KEY_BURN_IN = "burnInProtection"
+    private const val KEY_BRIGHTNESS_MODE = "brightnessMode"
+    private const val KEY_SCREEN_BRIGHTNESS = "screenBrightness"
+    private const val KEY_NIGHT_AUTO_DIM = "nightAutoDim"
+    private const val KEY_NIGHT_BRIGHTNESS = "nightBrightness"
+    private const val KEY_BRIGHTNESS_GESTURE = "brightnessGesture"
   }
 }
 

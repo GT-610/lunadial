@@ -1,7 +1,7 @@
 package com.gt610.lunadial
 
 import androidx.activity.compose.BackHandler
-import androidx.appcompat.app.AppCompatDelegate
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -9,10 +9,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gt610.lunadial.data.SettingsStore
 import com.gt610.lunadial.model.AppSettings
@@ -57,16 +57,12 @@ fun LunaDialApp(settingsStore: SettingsStore) {
  */
 @Composable
 private fun ApplyLanguage(settings: AppSettings) {
-  val tag = settings.locale.languageTag
-  LaunchedEffect(tag) {
-    val desired = if (tag == null) {
-      LocaleListCompat.getEmptyLocaleList()
-    } else {
-      LocaleListCompat.forLanguageTags(tag)
-    }
-    val current = AppCompatDelegate.getApplicationLocales()
-    if (current != desired) {
-      AppCompatDelegate.setApplicationLocales(desired)
+  val activity = LocalActivity.current ?: return
+  val applied = remember { mutableStateOf(settings.locale) }
+  LaunchedEffect(settings.locale) {
+    if (settings.locale != applied.value) {
+      applied.value = settings.locale
+      activity.recreate()
     }
   }
 }
