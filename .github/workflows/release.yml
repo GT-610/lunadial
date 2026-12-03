@@ -119,8 +119,13 @@ jobs:
           fi
           printf 'Attaching %s\n' "${assets[@]}"
 
+          # gh prepends --notes to the generated notes, so this line ends up
+          # above "What's Changed" rather than below it.
+          sponsor_note='If LunaDial is useful to you, you can support its development here: https://gt610.dpdns.org/sponsor/'
+
           gh release create "$GITHUB_REF_NAME" "${assets[@]}" \
             --repo "$GITHUB_REPOSITORY" \
             --title "$GITHUB_REF_NAME" \
             --generate-notes \
+            --notes "$sponsor_note" \
             --verify-tag

@@ -69,6 +69,10 @@ Otherwise the release build produces unsigned APKs.
 
 Found a problem or have an idea? Please [open an issue](https://github.com/GT-610/lunadial/issues). Contributions are welcome.
 
+## Sponsor
+
+If LunaDial earns a place on your desk, you can [support its development](https://gt610.dpdns.org/sponsor/). All donation options are listed on that page and nowhere else, so the list stays current even as details change.
+
 ## License
 
 [GNU General Public License v3.0](LICENSE)

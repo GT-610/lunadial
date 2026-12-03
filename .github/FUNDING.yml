@@ -1,0 +1,10 @@
+# Sponsor button at the top of the repository.
+#
+# Every funding option is maintained on the page below, including the crypto
+# addresses GitHub cannot render itself. Keeping the repository pointed at that
+# one page means the list here never goes stale.
+custom: ["https://gt610.dpdns.org/sponsor/"]
+
+# Platform fields take a username rather than a URL, if ever needed:
+# github, patreon, open_collective, ko_fi, liberapay, issuehunt,
+# buy_me_a_coffee, thanks_dev, polar, tidelift, community_bridge.
