@@ -313,6 +313,7 @@ private fun ClockWithCalendar(
           settings = settings,
           nightMode = nightActive,
           modifier = modifier.width(clockWidth),
+          withCalendar = true,
         )
       }
     }

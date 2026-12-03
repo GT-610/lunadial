@@ -25,20 +25,22 @@ private fun amPmFirst(locale: Locale): Boolean = locale.language in AM_PM_FIRST_
 
 /**
  * Builds a [SimpleDateFormat] pattern for the clock face: hours, optional
- * seconds, and a locale-appropriate AM/PM placement.
+ * seconds, and, when requested, a locale-appropriate AM/PM placement.
  */
 fun clockPattern(
   locale: Locale,
   use24Hour: Boolean,
   showSeconds: Boolean,
   leadingZero: Boolean,
+  includeDayPeriod: Boolean = true,
 ): String {
   val tail = if (showSeconds) ":mm:ss" else ":mm"
   if (use24Hour) {
     return (if (leadingZero) "HH" else "H") + tail
   }
-  val hours = if (leadingZero) "hh" else "h"
-  return if (amPmFirst(locale)) "a $hours$tail" else "$hours$tail a"
+  val time = (if (leadingZero) "hh" else "h") + tail
+  if (!includeDayPeriod) return time
+  return if (amPmFirst(locale)) "a $time" else "$time a"
 }
 
 fun formatWithPattern(date: Date, pattern: String, locale: Locale): String =

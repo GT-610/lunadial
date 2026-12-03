@@ -69,6 +69,14 @@ class ClockPatternTest {
     assertEquals("a hh:mm", clockPattern(zh, use24Hour = false, showSeconds = false, leadingZero = true))
     assertEquals("a h:mm:ss", clockPattern(zh, use24Hour = false, showSeconds = true, leadingZero = false))
   }
+
+  @Test
+  fun `separate day period keeps twelve hour digits in both locales`() {
+    for (locale in listOf(Locale.US, Locale.forLanguageTag("zh-CN"))) {
+      assertEquals("hh:mm:ss", clockPattern(locale, false, true, true, includeDayPeriod = false))
+      assertEquals("h:mm", clockPattern(locale, false, false, false, includeDayPeriod = false))
+    }
+  }
 }
 
 class BrightnessTest {
