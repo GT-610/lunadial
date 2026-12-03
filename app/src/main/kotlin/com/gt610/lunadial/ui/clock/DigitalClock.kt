@@ -3,7 +3,9 @@ package com.gt610.lunadial.ui.clock
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,8 +34,8 @@ import java.util.Calendar
 import com.gt610.lunadial.util.rememberLocale
 
 /**
- * The digital face: date above, time below, both scaled down to fit the width
- * the same way the Flutter version's FittedBox did.
+ * A digital clock with the date above the time when shown on its own.
+ * Beside the calendar, only the time and an optional day period are shown.
  */
 @Composable
 fun DigitalClock(
@@ -41,22 +43,39 @@ fun DigitalClock(
   settings: AppSettings,
   nightMode: Boolean,
   modifier: Modifier = Modifier,
+  withCalendar: Boolean = false,
 ) {
   val context = LocalContext.current
   val locale = rememberLocale()
   val use24Hour = remember(context, settings.timeFormat) {
     resolveUse24Hour(context, settings.timeFormat)
   }
-  val timePattern = remember(locale, use24Hour, settings.showSeconds, settings.leadingZero) {
-    clockPattern(locale, use24Hour, settings.showSeconds, settings.leadingZero)
+  val timePattern = remember(locale, use24Hour, settings.showSeconds, settings.leadingZero, withCalendar) {
+    clockPattern(
+      locale,
+      use24Hour,
+      settings.showSeconds,
+      settings.leadingZero,
+      includeDayPeriod = !withCalendar,
+    )
   }
-  val datePattern = stringResource(R.string.date_format)
-
   val timeText = remember(now.timeInMillis, timePattern, locale) {
     formatWithPattern(now.time, timePattern, locale)
   }
-  val dateText = remember(now.timeInMillis, datePattern, locale) {
-    formatWithPattern(now.time, datePattern, locale)
+  val dateText = if (withCalendar) {
+    null
+  } else {
+    val datePattern = stringResource(R.string.date_format)
+    remember(now.timeInMillis, datePattern, locale) {
+      formatWithPattern(now.time, datePattern, locale)
+    }
+  }
+  val dayPeriodText = if (withCalendar && !use24Hour) {
+    remember(now.get(Calendar.AM_PM), locale) {
+      formatWithPattern(now.time, "a", locale)
+    }
+  } else {
+    null
   }
 
   val semanticsLabel = stringResource(R.string.digital_clock_semantics)
@@ -66,7 +85,7 @@ fun DigitalClock(
 
   BoxWithConstraints(
     modifier = modifier
-      .fillMaxSize()
+      .fillMaxWidth()
       .semantics { contentDescription = semanticsLabel },
     contentAlignment = Alignment.Center,
   ) {
@@ -110,15 +129,24 @@ fun DigitalClock(
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.Center,
     ) {
+      if (dateText != null) {
+        ShrinkToFitText(
+          text = dateText,
+          style = dateStyle,
+          maxWidth = contentWidth,
+        )
+        Spacer(Modifier.height(spacing))
+      }
       ShrinkToFitText(
-        text = dateText,
-        style = dateStyle,
+        text = timeText,
+        style = timeStyle,
         maxWidth = contentWidth,
       )
-      Column(Modifier.padding(top = spacing)) {
+      if (dayPeriodText != null) {
+        Spacer(Modifier.height(spacing * 0.5f))
         ShrinkToFitText(
-          text = timeText,
-          style = timeStyle,
+          text = dayPeriodText,
+          style = dateStyle.copy(color = timeColor),
           maxWidth = contentWidth,
         )
       }

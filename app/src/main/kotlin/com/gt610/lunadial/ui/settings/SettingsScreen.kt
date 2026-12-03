@@ -32,9 +32,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -61,6 +58,7 @@ import com.gt610.lunadial.R
 import com.gt610.lunadial.model.ACCENT_PRESETS
 import com.gt610.lunadial.model.AppSettings
 import com.gt610.lunadial.model.BrightnessMode
+import com.gt610.lunadial.model.CalendarPosition
 import com.gt610.lunadial.model.ClockDisplayMode
 import com.gt610.lunadial.model.LocaleOption
 import com.gt610.lunadial.model.MAX_BRIGHTNESS
@@ -79,6 +77,8 @@ private enum class SettingsSheet {
   THEME_COLOR,
   THEME_MODE,
   LANGUAGE,
+  CLOCK_DISPLAY_MODE,
+  CALENDAR_POSITION,
   TIME_FORMAT,
   NIGHT_MODE,
   BRIGHTNESS,
@@ -180,10 +180,20 @@ fun SettingsScreen(
       item { SectionHeader(stringResource(R.string.display)) }
       item {
         SettingsGroup {
-          ClockDisplayModeRow(
-            selected = settings.clockDisplayMode,
-            onSelect = { mode -> onUpdate { it.copy(clockDisplayMode = mode) } },
+          SettingListItem(
+            headline = stringResource(R.string.clock_display_mode),
+            supporting = stringResource(settings.clockDisplayMode.labelRes()),
+            onClick = { sheet = SettingsSheet.CLOCK_DISPLAY_MODE },
+            trailing = { TrailingChevron() },
           )
+          if (settings.clockDisplayMode != ClockDisplayMode.DIGITAL) {
+            RowDivider()
+            ValueRow(
+              title = stringResource(R.string.calendar_position),
+              value = stringResource(settings.calendarPosition.labelRes()),
+              onClick = { sheet = SettingsSheet.CALENDAR_POSITION },
+            )
+          }
           RowDivider()
           ValueRow(
             title = stringResource(R.string.time_format),
@@ -375,6 +385,34 @@ private fun SettingsBottomSheet(
               selected = settings.locale == option,
               onClick = {
                 onUpdate { it.copy(locale = option) }
+                onDismiss()
+              },
+            )
+          }
+        }
+
+        SettingsSheet.CLOCK_DISPLAY_MODE -> {
+          SheetTitle(stringResource(R.string.clock_display_mode))
+          ClockDisplayMode.entries.forEach { mode ->
+            OptionRow(
+              label = stringResource(mode.labelRes()),
+              selected = settings.clockDisplayMode == mode,
+              onClick = {
+                onUpdate { it.copy(clockDisplayMode = mode) }
+                onDismiss()
+              },
+            )
+          }
+        }
+
+        SettingsSheet.CALENDAR_POSITION -> {
+          SheetTitle(stringResource(R.string.calendar_position))
+          CalendarPosition.entries.forEach { position ->
+            OptionRow(
+              label = stringResource(position.labelRes()),
+              selected = settings.calendarPosition == position,
+              onClick = {
+                onUpdate { it.copy(calendarPosition = position) }
                 onDismiss()
               },
             )
@@ -640,35 +678,6 @@ private fun OptionRow(
   )
 }
 
-/** Clock face picker; the only segmented control in the screen. */
-@Composable
-private fun ClockDisplayModeRow(
-  selected: ClockDisplayMode,
-  onSelect: (ClockDisplayMode) -> Unit,
-) {
-  Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-    Text(
-      text = stringResource(R.string.clock_display_mode),
-      style = MaterialTheme.typography.bodyLarge,
-      modifier = Modifier.padding(bottom = 10.dp),
-    )
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-      SegmentedButton(
-        selected = selected == ClockDisplayMode.DIGITAL,
-        onClick = { onSelect(ClockDisplayMode.DIGITAL) },
-        shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-        label = { Text(stringResource(R.string.digital_clock)) },
-      )
-      SegmentedButton(
-        selected = selected == ClockDisplayMode.ANALOG,
-        onClick = { onSelect(ClockDisplayMode.ANALOG) },
-        shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-        label = { Text(stringResource(R.string.analog_clock)) },
-      )
-    }
-  }
-}
-
 @Composable
 private fun ColorGrid(selected: Int, onSelect: (Int) -> Unit) {
   Column(
@@ -735,6 +744,17 @@ private fun LocaleOption.labelRes(): Int = when (this) {
   LocaleOption.SYSTEM -> R.string.follow_system
   LocaleOption.ENGLISH -> R.string.english
   LocaleOption.CHINESE_SIMPLIFIED -> R.string.chinese
+}
+
+private fun ClockDisplayMode.labelRes(): Int = when (this) {
+  ClockDisplayMode.DIGITAL -> R.string.digital_clock
+  ClockDisplayMode.DIGITAL_WITH_CALENDAR -> R.string.digital_clock_with_calendar
+  ClockDisplayMode.ANALOG -> R.string.analog_clock_with_calendar
+}
+
+private fun CalendarPosition.labelRes(): Int = when (this) {
+  CalendarPosition.LEFT_OR_ABOVE -> R.string.calendar_left_or_above
+  CalendarPosition.RIGHT_OR_BELOW -> R.string.calendar_right_or_below
 }
 
 private fun TimeFormatOption.labelRes(): Int = when (this) {

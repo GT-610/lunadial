@@ -23,7 +23,11 @@
   <string name="display">Display</string>
   <string name="clock_display_mode">Clock Display Mode</string>
   <string name="digital_clock">Digital Clock</string>
-  <string name="analog_clock">Analog Clock</string>
+  <string name="digital_clock_with_calendar">Digital Clock with Calendar</string>
+  <string name="analog_clock_with_calendar">Analog Clock with Calendar</string>
+  <string name="calendar_position">Calendar Position</string>
+  <string name="calendar_left_or_above">Left / Above</string>
+  <string name="calendar_right_or_below">Right / Below</string>
   <string name="time_format">Time Format</string>
   <string name="follow_system">Follow System</string>
   <string name="twelve_hour">12-hour</string>

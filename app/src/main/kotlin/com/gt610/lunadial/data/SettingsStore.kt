@@ -41,6 +41,7 @@ class SettingsStore(context: Context) {
         prefs.getString(KEY_CLOCK_DISPLAY_MODE, null),
         defaults.clockDisplayMode,
       ),
+      calendarPosition = enum(prefs.getString(KEY_CALENDAR_POSITION, null), defaults.calendarPosition),
       locale = enum(prefs.getString(KEY_LOCALE, null), defaults.locale),
       timeFormat = enum(prefs.getString(KEY_TIME_FORMAT, null), defaults.timeFormat),
       showSeconds = prefs.getBoolean(KEY_SHOW_SECONDS, defaults.showSeconds),
@@ -67,6 +68,7 @@ class SettingsStore(context: Context) {
       putString(KEY_THEME_MODE, settings.themeMode.name)
       putBoolean(KEY_KEEP_SCREEN_ON, settings.keepScreenOn)
       putString(KEY_CLOCK_DISPLAY_MODE, settings.clockDisplayMode.name)
+      putString(KEY_CALENDAR_POSITION, settings.calendarPosition.name)
       putString(KEY_LOCALE, settings.locale.name)
       putString(KEY_TIME_FORMAT, settings.timeFormat.name)
       putBoolean(KEY_SHOW_SECONDS, settings.showSeconds)
@@ -96,6 +98,7 @@ class SettingsStore(context: Context) {
     const val KEY_THEME_MODE = "themeMode"
     const val KEY_KEEP_SCREEN_ON = "keepScreenOn"
     const val KEY_CLOCK_DISPLAY_MODE = "clockDisplayMode"
+    const val KEY_CALENDAR_POSITION = "calendarPosition"
     const val KEY_LOCALE = "locale"
     const val KEY_TIME_FORMAT = "timeFormat"
     const val KEY_SHOW_SECONDS = "showSeconds"

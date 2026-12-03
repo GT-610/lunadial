@@ -23,7 +23,11 @@
   <string name="display">显示</string>
   <string name="clock_display_mode">时钟显示方式</string>
   <string name="digital_clock">数字时钟</string>
-  <string name="analog_clock">模拟时钟</string>
+  <string name="digital_clock_with_calendar">数字时钟与月历</string>
+  <string name="analog_clock_with_calendar">模拟时钟与月历</string>
+  <string name="calendar_position">月历位置</string>
+  <string name="calendar_left_or_above">左侧 / 上方</string>
+  <string name="calendar_right_or_below">右侧 / 下方</string>
   <string name="time_format">时间格式</string>
   <string name="follow_system">跟随系统</string>
   <string name="twelve_hour">12 小时制</string>

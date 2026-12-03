@@ -3,8 +3,11 @@ package com.gt610.lunadial.model
 /** How the app resolves its light/dark appearance. */
 enum class ThemeModeOption { SYSTEM, LIGHT, DARK, OLED }
 
-/** Which clock face the home screen shows. */
-enum class ClockDisplayMode { DIGITAL, ANALOG }
+/** Which clock and calendar combination the home screen shows. */
+enum class ClockDisplayMode { DIGITAL, DIGITAL_WITH_CALENDAR, ANALOG }
+
+/** Physical side in landscape and corresponding order in portrait. */
+enum class CalendarPosition { LEFT_OR_ABOVE, RIGHT_OR_BELOW }
 
 /** Where the hour format comes from. */
 enum class TimeFormatOption { SYSTEM, TWELVE_HOUR, TWENTY_FOUR_HOUR }
@@ -41,6 +44,7 @@ data class AppSettings(
   val themeMode: ThemeModeOption = ThemeModeOption.SYSTEM,
   val keepScreenOn: Boolean = false,
   val clockDisplayMode: ClockDisplayMode = ClockDisplayMode.DIGITAL,
+  val calendarPosition: CalendarPosition = CalendarPosition.RIGHT_OR_BELOW,
   val locale: LocaleOption = LocaleOption.SYSTEM,
   val timeFormat: TimeFormatOption = TimeFormatOption.SYSTEM,
   val showSeconds: Boolean = true,
