@@ -67,8 +67,11 @@ import com.gt610.lunadial.model.NightModeBehavior
 import com.gt610.lunadial.model.ThemeModeOption
 import com.gt610.lunadial.model.TimeFormatOption
 import com.gt610.lunadial.model.brightnessPercent
+import com.gt610.lunadial.util.SPONSOR_URL
+import com.gt610.lunadial.util.SOURCE_CODE_URL
 import com.gt610.lunadial.util.ScreenBrightnessOverride
 import com.gt610.lunadial.util.formatMinutesOfDay
+import com.gt610.lunadial.util.openUrl
 import com.gt610.lunadial.util.rememberLocale
 import com.gt610.lunadial.util.resolveUse24Hour
 
@@ -296,6 +299,16 @@ fun SettingsScreen(
             title = stringResource(R.string.license),
             value = "GPL-3.0",
             onClick = { sheet = SettingsSheet.LICENSE },
+          )
+          RowDivider()
+          LinkRow(
+            title = stringResource(R.string.source_code),
+            onClick = { openUrl(context, SOURCE_CODE_URL) },
+          )
+          RowDivider()
+          LinkRow(
+            title = stringResource(R.string.sponsor),
+            onClick = { openUrl(context, SPONSOR_URL) },
           )
         }
       }
@@ -600,6 +613,15 @@ private fun TrailingChevron() {
     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
     contentDescription = null,
     tint = MaterialTheme.colorScheme.onSurfaceVariant,
+  )
+}
+
+@Composable
+private fun LinkRow(title: String, onClick: () -> Unit) {
+  SettingListItem(
+    headline = title,
+    trailing = { TrailingChevron() },
+    onClick = onClick,
   )
 }
 
