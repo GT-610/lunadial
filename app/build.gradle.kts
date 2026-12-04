@@ -60,6 +60,10 @@ android {
     targetCompatibility = JavaVersion.VERSION_17
   }
 
+  androidResources {
+    localeFilters += listOf("en", "zh-rCN")
+  }
+
   buildFeatures {
     compose = true
     buildConfig = true
@@ -81,6 +85,11 @@ android {
   packaging {
     resources {
       excludes += "/META-INF/{AL2.0,LGPL2.1}"
+      excludes += "/META-INF/versions/**"
+      // Kotlin metadata tables and reflection data are only read by
+      // kotlin-reflect, which this app does not ship.
+      excludes += "/kotlin/**"
+      excludes += "/DebugProbesKt.bin"
     }
   }
 }
@@ -96,13 +105,11 @@ dependencies {
   implementation(composeBom)
 
   implementation(libs.androidx.core.ktx)
-  implementation(libs.androidx.appcompat)
   implementation(libs.androidx.activity.compose)
   implementation(libs.androidx.lifecycle.runtime.compose)
 
   implementation(libs.androidx.compose.ui)
   implementation(libs.androidx.compose.ui.graphics)
-  implementation(libs.androidx.compose.ui.tooling.preview)
   implementation(libs.androidx.compose.material3)
   implementation(libs.androidx.compose.material.icons.core)
 
