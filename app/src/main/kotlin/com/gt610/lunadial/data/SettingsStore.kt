@@ -38,21 +38,30 @@ class SettingsStore(context: Context) {
     val next = transform(previous)
     if (next == previous) return
     _settings.value = next
-    persist(next)
+    if (next.locale != previous.locale) {
+      // The recreation that applies a new language reads the preference in
+      // attachBaseContext, so this change cannot wait for the debounce.
+      pendingWrite?.cancel()
+      write(next)
+    } else {
+      persist()
+    }
   }
 
   /**
-   * Writes [settings] once updates stop for a moment. Sliders and the brightness
-   * gesture call [update] on every pointer event; persisting each of those
-   * rewrites the whole preferences file dozens of times per second, while only
-   * the last value of the gesture matters. In-memory state is already current,
-   * so the UI never waits for the disk.
+   * Writes the current settings once updates stop for a moment. Sliders and the
+   * brightness gesture call [update] on every pointer event; persisting each of
+   * those rewrites the whole preferences file dozens of times per second, while
+   * only the last value of the gesture matters. In-memory state is already
+   * current, so the UI never waits for the disk.
    */
-  private fun persist(settings: AppSettings) {
+  private fun persist() {
     pendingWrite?.cancel()
     pendingWrite = writer.launch {
       delay(WRITE_DELAY_MILLIS)
-      write(settings)
+      // Read the latest value rather than a captured one, so a write that was
+      // already running when the locale changed cannot restore the old value.
+      write(_settings.value)
     }
   }
 

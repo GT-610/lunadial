@@ -16,9 +16,11 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gt610.lunadial.data.SettingsStore
 import com.gt610.lunadial.model.AppSettings
+import com.gt610.lunadial.model.LocaleOption
 import com.gt610.lunadial.ui.clock.ClockScreen
 import com.gt610.lunadial.ui.settings.SettingsScreen
 import com.gt610.lunadial.ui.theme.LunaDialTheme
+import com.gt610.lunadial.util.clearStoredAppLocale
 
 @Composable
 fun LunaDialApp(settingsStore: SettingsStore) {
@@ -51,16 +53,20 @@ fun LunaDialApp(settingsStore: SettingsStore) {
 }
 
 /**
- * Keeps the per-app language in sync with the stored preference. AppCompat
- * recreates the activity when the locales actually change, so the comparison
- * also guards against a recreate loop on startup.
+ * Applies the stored language. A change recreates the activity, because the
+ * activity handles configuration changes itself and the new context picks the
+ * language up in [MainActivity.attachBaseContext]. The remembered value keeps
+ * the recreation from looping on startup.
  */
 @Composable
 private fun ApplyLanguage(settings: AppSettings) {
   val activity = LocalActivity.current ?: return
   val applied = remember { mutableStateOf(settings.locale) }
   LaunchedEffect(settings.locale) {
-    if (settings.locale != applied.value) {
+    // Following the system also has to drop the app locale the AppCompat build
+    // stored on Android 13 and later, or the platform keeps applying it.
+    val cleared = settings.locale == LocaleOption.SYSTEM && clearStoredAppLocale(activity)
+    if (cleared || settings.locale != applied.value) {
       applied.value = settings.locale
       activity.recreate()
     }
