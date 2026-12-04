@@ -32,6 +32,10 @@ class SettingsStore(context: Context) {
   private val writer = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
   private var pendingWrite: Job? = null
 
+  // Serialises reading the settings with committing them, so a deferred write
+  // can never put back a value that was replaced while the job was waiting.
+  private val writeLock = Any()
+
   /** Applies [transform] and persists the result if anything changed. */
   fun update(transform: (AppSettings) -> AppSettings) {
     val previous = _settings.value
@@ -42,7 +46,7 @@ class SettingsStore(context: Context) {
       // The recreation that applies a new language reads the preference in
       // attachBaseContext, so this change cannot wait for the debounce.
       pendingWrite?.cancel()
-      write(next)
+      writeCurrent()
     } else {
       persist()
     }
@@ -59,9 +63,7 @@ class SettingsStore(context: Context) {
     pendingWrite?.cancel()
     pendingWrite = writer.launch {
       delay(WRITE_DELAY_MILLIS)
-      // Read the latest value rather than a captured one, so a write that was
-      // already running when the locale changed cannot restore the old value.
-      write(_settings.value)
+      writeCurrent()
     }
   }
 
@@ -96,27 +98,30 @@ class SettingsStore(context: Context) {
     )
   }
 
-  private fun write(settings: AppSettings) {
-    prefs.edit {
-      putInt(KEY_THEME_COLOR, settings.themeColor)
-      putBoolean(KEY_USE_DYNAMIC_COLOR, settings.useDynamicColor)
-      putString(KEY_THEME_MODE, settings.themeMode.name)
-      putBoolean(KEY_KEEP_SCREEN_ON, settings.keepScreenOn)
-      putString(KEY_CLOCK_DISPLAY_MODE, settings.clockDisplayMode.name)
-      putString(KEY_CALENDAR_POSITION, settings.calendarPosition.name)
-      putString(KEY_LOCALE, settings.locale.name)
-      putString(KEY_TIME_FORMAT, settings.timeFormat.name)
-      putBoolean(KEY_SHOW_SECONDS, settings.showSeconds)
-      putBoolean(KEY_LEADING_ZERO, settings.leadingZero)
-      putString(KEY_NIGHT_MODE, settings.nightMode.name)
-      putInt(KEY_NIGHT_START, settings.nightStartMinutes)
-      putInt(KEY_NIGHT_END, settings.nightEndMinutes)
-      putBoolean(KEY_BURN_IN, settings.burnInProtection)
-      putString(KEY_BRIGHTNESS_MODE, settings.brightnessMode.name)
-      putFloat(KEY_SCREEN_BRIGHTNESS, settings.screenBrightness)
-      putBoolean(KEY_NIGHT_AUTO_DIM, settings.nightAutoDim)
-      putFloat(KEY_NIGHT_BRIGHTNESS, settings.nightBrightness)
-      putBoolean(KEY_BRIGHTNESS_GESTURE, settings.brightnessGesture)
+  private fun writeCurrent() {
+    synchronized(writeLock) {
+      val settings = _settings.value
+      prefs.edit {
+        putInt(KEY_THEME_COLOR, settings.themeColor)
+        putBoolean(KEY_USE_DYNAMIC_COLOR, settings.useDynamicColor)
+        putString(KEY_THEME_MODE, settings.themeMode.name)
+        putBoolean(KEY_KEEP_SCREEN_ON, settings.keepScreenOn)
+        putString(KEY_CLOCK_DISPLAY_MODE, settings.clockDisplayMode.name)
+        putString(KEY_CALENDAR_POSITION, settings.calendarPosition.name)
+        putString(KEY_LOCALE, settings.locale.name)
+        putString(KEY_TIME_FORMAT, settings.timeFormat.name)
+        putBoolean(KEY_SHOW_SECONDS, settings.showSeconds)
+        putBoolean(KEY_LEADING_ZERO, settings.leadingZero)
+        putString(KEY_NIGHT_MODE, settings.nightMode.name)
+        putInt(KEY_NIGHT_START, settings.nightStartMinutes)
+        putInt(KEY_NIGHT_END, settings.nightEndMinutes)
+        putBoolean(KEY_BURN_IN, settings.burnInProtection)
+        putString(KEY_BRIGHTNESS_MODE, settings.brightnessMode.name)
+        putFloat(KEY_SCREEN_BRIGHTNESS, settings.screenBrightness)
+        putBoolean(KEY_NIGHT_AUTO_DIM, settings.nightAutoDim)
+        putFloat(KEY_NIGHT_BRIGHTNESS, settings.nightBrightness)
+        putBoolean(KEY_BRIGHTNESS_GESTURE, settings.brightnessGesture)
+      }
     }
   }
 
